@@ -1,0 +1,492 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Piston Rapor</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Piston Rapor"><meta name="theme-color" content="#f2c230"><style>html{-webkit-text-size-adjust:100%}body{margin:0;-webkit-tap-highlight-color:transparent}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#f2c230;z-index:9}.top{margin-top:0!important}img{max-width:100%}</style><script>
+(function(){
+  function done(){return {status:'saved'}}
+  function cancel(){var e=new Error('iptal');e.code='declined';return e}
+  function askTap(file){
+    return new Promise(function(res,rej){
+      var w=document.createElement('div');
+      w.setAttribute('style','position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center');
+      w.innerHTML='<div style="background:#fff;color:#161614;width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));font:16px -apple-system,system-ui,sans-serif"><p style="margin:0 0 16px;font-weight:600;font-size:18px">PDF hazır</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-x style="height:48px;padding:0 16px;border-radius:10px;border:1px solid #d3d1c8;background:none;color:#161614;font:600 16px -apple-system,system-ui,sans-serif">Vazgeç</button><button type="button" data-s style="height:48px;padding:0 22px;border-radius:10px;border:0;background:#f2c230;color:#161614;font:600 16px -apple-system,system-ui,sans-serif">Paylaş / Kaydet</button></div></div>';
+      document.body.appendChild(w);
+      w.querySelector('[data-x]').onclick=function(){w.remove();rej(cancel())};
+      w.querySelector('[data-s]').onclick=function(){
+        navigator.share({files:[file]}).then(function(){w.remove();res(done())},function(e){w.remove();rej(e&&e.name==='AbortError'?cancel():e)});
+      };
+    });
+  }
+  var downloads={save:async function(req){
+    var file=new File([req.data],req.filename,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return done()}
+      catch(e){
+        if(e&&e.name==='AbortError')throw cancel();
+        if(e&&e.name==='NotAllowedError')return askTap(file);
+        throw e;
+      }
+    }
+    var u=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=u;a.download=req.filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},60000);
+    return done();
+  }};
+  window.claude={use:function(n){return Promise.resolve(n==='downloads'?downloads:null)}};
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+})();
+</script></head><body>
+
+<style>
+@font-face{font-family:PS;src:url(tr.ttf) format("truetype");font-weight:400}
+@font-face{font-family:PS;src:url(tb.ttf) format("truetype");font-weight:700}
+:root{color-scheme:light;--bg:#f3f2ee;--ink:#161614;--mut:#5f5e58;--line:#d3d1c8;--fld:#fff;--bar:rgba(243,242,238,.94);--acc:#f2c230;--soft:#fbe9ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151513;--ink:#efeee9;--mut:#a7a69e;--line:#3a3934;--fld:#201f1c;--bar:rgba(21,21,19,.94);--soft:#4b3f14}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151513;--ink:#efeee9;--mut:#a7a69e;--line:#3a3934;--fld:#201f1c;--bar:rgba(21,21,19,.94);--soft:#4b3f14}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--acc);color:#161614;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.25rem);padding-bottom:1.5rem}
+.top div{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(36px,7vw,52px)/1.02 -apple-system,system-ui,sans-serif;margin:0}
+.top p{margin:.4rem 0 0;max-width:62ch}
+.st{font-size:14px;opacity:.8}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:8px 48px;padding-block:8px 32px}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,500px);align-items:start}aside{position:sticky;top:16px}.pvb{display:none}}
+section{border-top:1px solid var(--line);padding-block:20px 8px}
+section:first-child{border-top:0}
+h2{font:600 22px/1.15 -apple-system,system-ui,sans-serif;margin:0 0 14px}
+h2 small{display:block;font:500 14px -apple-system,system-ui,sans-serif;color:var(--mut);margin-top:2px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.full{grid-column:1/-1}
+label.f>span,.lb{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:5px}
+.in{position:relative}
+.in i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--mut);pointer-events:none}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:46px}
+.in.u input{padding-right:58px}
+textarea{height:auto;min-height:112px;padding:10px 12px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus,button:focus-visible,.add:focus-within{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
+#f-ship{text-transform:uppercase}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--fld)}
+.seg button{height:44px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font:500 16px -apple-system,system-ui,sans-serif;cursor:pointer}
+.seg button:first-child{border-left:0;color:var(--mut)}
+.seg button[aria-checked=true]{background:var(--acc);color:#161614;font-weight:600}
+.mrow{padding-block:10px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0;padding-top:0}
+.mrow b{display:block;font-weight:600;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair small{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--ink);font:600 15px -apple-system,system-ui,sans-serif;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px;cursor:pointer}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;cursor:pointer;padding:0}
+.th button span{display:grid;place-items:center;width:26px;height:26px;margin:6px 6px auto auto;border-radius:50%;background:rgba(0,0,0,.66);color:#fff;font-size:17px;line-height:1}
+.add{aspect-ratio:1;border:1.5px dashed var(--mut);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;padding:4px}
+.add input{position:absolute;width:1px;height:1px;opacity:0}
+.add b{display:block;font-size:26px;line-height:1;font-weight:500}
+aside h2{margin-top:20px}
+.paper{background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 30px rgba(0,0,0,.10);overflow:hidden}
+.paper svg{display:block;width:100%;height:auto}
+.warn{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:15px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bar div{max-width:1240px;margin:0 auto;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.btn{height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#161614;padding:0 22px}
+.btn:disabled{opacity:.6}
+.bar .sp{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#161614;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:7;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast button{background:none;border:0;color:var(--acc);font:600 16px -apple-system,system-ui,sans-serif;min-height:40px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:22px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{font:600 22px -apple-system,system-ui,sans-serif;margin:0 0 6px}
+.sheet p{margin:0 0 16px;color:var(--mut)}
+.sheet .row{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:380px){.btn{padding:0 12px}.btn.p{padding:0 16px}}
+</style>
+
+<header class="top gut"><div>
+<h1>Piston rod raporu</h1>
+<p>Chrome plating repair report: alanları doldur, önizlemeye bak, PDF olarak kaydet.</p>
+<p class="st" id="st"></p>
+</div></header>
+
+<main class="wrap gut">
+<form id="frm" autocomplete="off"></form>
+<aside id="pv">
+<h2>Önizleme<small>PDF'te bu sayfa çıkar.</small></h2>
+<div class="paper"><svg id="sheet" viewBox="0 0 595.28 841.89" role="img" aria-label="Rapor önizlemesi"></svg></div>
+<p class="warn" id="warn" hidden>Metin tek sayfaya sığmıyor. Notları biraz kısalt.</p>
+</aside>
+</main>
+
+<div class="bar gut"><div>
+<button class="btn" type="button" id="b-new">Yeni rapor</button>
+<span class="sp"></span>
+<button class="btn pvb" type="button" id="b-pv">Önizleme</button>
+<button class="btn p" type="button" id="b-pdf">PDF oluştur</button>
+</div></div>
+
+<div class="sheet" id="cf" hidden><div role="dialog" aria-modal="true" aria-labelledby="cf-t">
+<h3 id="cf-t">Yeni rapor başlatılsın mı?</h3>
+<p>Gemi adı ve imza alanları kalır. Diğer alanlar ve fotoğraflar temizlenir.</p>
+<div class="row"><button class="btn" type="button" id="cf-no">Vazgeç</button><button class="btn p" type="button" id="cf-ok">Başlat</button></div>
+</div></div>
+<div class="toast" id="toast" hidden><span id="toast-t"></span><button type="button" id="toast-b" hidden></button></div>
+
+<script>
+{
+const M={"r":{"w":[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,0,500,722,333,500,444,1000,500,500,333,1000,556,333,889,500,611,556,389,333,333,444,444,350,500,1000,333,980,389,333,722,278,444,722,250,333,500,500,500,500,333,500,333,760,276,500,564,333,760,500,400,549,300,300,333,576,453,333,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,549,500,500,500,500,500,500,500,500],"bbox":[-544,-303,1278,981],"asc":693,"desc":-216,"cap":655,"name":"LiberationSerif"},"b":{"w":[250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,0,500,778,333,500,500,1000,500,500,333,1000,556,333,1000,500,667,556,389,333,333,500,500,350,500,1000,333,1000,389,333,722,278,444,722,250,333,500,500,500,500,389,500,333,747,300,500,570,333,747,500,400,549,300,300,333,576,540,333,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,549,500,556,556,556,556,500,556,500],"bbox":[-544,-303,1344,1008],"asc":677,"desc":-216,"cap":655,"name":"LiberationSerif-Bold"}};
+const PW=595.28,PH=841.89;
+const KEY='piston-rod-report.v1',RKEY='piston-rod-report.recent';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* ---------- text encoding & metrics (WinAnsi + Turkish letters) ---------- */
+const CPX={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159,286:129,287:141,350:143,351:144,305:157,304:166};
+const code=ch=>{const u=ch.codePointAt(0);if(u>=32&&u<127)return u;if(u>=160&&u<=255&&u!==166)return u;return CPX[u]??63};
+const clean=s=>[...String(s??'').replace(/[\t\r]/g,' ')].map(ch=>ch==='\n'||code(ch)!==63||ch==='?'?ch:'?').join('');
+const tw=(s,f,sz)=>{let w=0;for(const ch of s)w+=M[f].w[code(ch)-32]||0;return w*sz/1000};
+function wrap(s,f,sz,max){
+  const out=[];
+  for(const para of clean(s).split('\n')){
+    let line='';
+    for(let wd of para.split(' ')){
+      while(wd&&tw(wd,f,sz)>max){
+        let i=1;while(i<wd.length&&tw(wd.slice(0,i+1),f,sz)<=max)i++;
+        if(line){out.push(line);line=''}
+        out.push(wd.slice(0,i));wd=wd.slice(i);
+      }
+      const t=line?line+' '+wd:wd;
+      if(tw(t,f,sz)<=max)line=t;else{out.push(line);line=wd}
+    }
+    out.push(line);
+  }
+  return out;
+}
+const fit=(s,f,sz,max,min)=>{while(sz>min&&tw(s,f,sz)>max)sz-=.2;return sz};
+const r2=v=>Math.round(v*100)/100;
+
+/* ---------- report layout (shared by preview and PDF) ---------- */
+const LOGO={src:'logo.jpg',w:488,h:252,bytes:null};
+const mik=v=>v&&!/[a-zçğıöşü]/i.test(v)?v+' mikron':v;
+const dots=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(iso||'')};
+function layout(P,d){
+  const X0=54,X1=538.6,XS=289.3,XR=415.3,XL=180,XH=459.2,Y0=54,pad=2.6,FS=9.2,LH=12.9,G1=.906,G2=.82,TL=1.6,TM=1.1,TT=.7;
+  const DW=X1-XS-2*pad,L=[];
+  const tl=a=>a.flatMap(s=>wrap(s,'r',FS,DW));
+  const techL=tl(['Location: '+d.location,'Base Material: '+d.material,'Rod Dia: '+d.dia,'Rod Length: '+d.len]);
+  const preL=tl(['Corrosion/pitting areas: '+d.corrosion,'Seal Track Condition: '+d.seal,'Old Chrome Peeling: '+d.peeling,'Notes: '+d.preNotes]);
+  const remL=tl(['Notes: '+d.notes,'Tolerances: '+d.tol]);
+  const hf=(n,min,first)=>Math.max(min,first+(n-1)*LH+5);
+  const H={head:77.5,sec:26.3,tech:hf(techL.length,52.1,8.8),pre:hf(preL.length,118.6,8.8),bef:58.1,met:59.1,aft:58.1,rem:hf(remL.length,26.8,9.7),phh:13,ph:142.1,sgh:13,sgn:25.8};
+  let total=Y0+Object.values(H).reduce((a,b)=>a+b,0);
+  if(total>800){const cut=Math.min(42.1,total-800);H.ph-=cut;total-=cut}
+  const over=total>818;
+
+  /* header */
+  let y=Y0;
+  const bx=X0+8,by=Y0+10,bw=110,bh=57,s=Math.min(bw/LOGO.w,bh/LOGO.h);
+  P.image(LOGO,bx+(bw-LOGO.w*s)/2,by+(bh-LOGO.h*s)/2,LOGO.w*s,LOGO.h*s);
+  P.text('PISTON ROD CHROME PLATING',183.2,76.2,'b',12.6);
+  P.text('REPAIR REPORT',183.2,102.5,'b',12.6);
+  P.text('SHIP NAME:',183.2,122.8,'b',12.6);
+  const ship=clean(d.ship).toUpperCase();
+  P.text(ship,291.7,122.8,'b',fit(ship,'b',12.6,XH-291.7-5,7));
+  const rh=H.head/3,cw=X1-XH-4;
+  const dn='Doc.Nr. : '+clean(d.docNr),rv='Rev. : '+clean(d.rev),dt=dots(d.date);
+  P.text(dn,XH+1.8,Y0+21.7,'r',fit(dn,'r',7.6,cw,5));
+  P.text(rv,XH+1.8,Y0+rh+15.2,'r',fit(rv,'r',7.6,cw,5));
+  P.text(dt,(XH+X1)/2,Y0+2*rh+15.2,'b',7.6,{align:'c'});
+  L.push([XL,Y0,XL,Y0+H.head,TM],[XH,Y0,XH,Y0+H.head,TM],[XH,Y0+rh,X1,Y0+rh,TT],[XH,Y0+2*rh,X1,Y0+2*rh,TT]);
+  y+=H.head;L.push([X0,y,X1,y,TL]);
+
+  /* section / details header */
+  P.rect(X0,y,X1-X0,H.sec,{fill:G2});
+  P.text('Section',X0+pad,y+17,'b',11);
+  P.text('Details',XS+pad,y+17,'b',11);
+  const secTop=y;y+=H.sec;L.push([X0,y,X1,y,TL]);
+
+  const row=(h,label)=>{P.rect(X0,y,X1-X0,h,{fill:G1});P.text(label,X0+pad,y+h-3.8,'r',11);L.push([X0,y+h,X1,y+h,TT])};
+  const lines=(arr,first)=>arr.forEach((t,i)=>P.text(t,XS+pad,y+first+i*LH,'r',FS));
+  const meas=(a)=>{
+    const rows=[['Diameter Measurement:',a[0]],['Chrome Thickness:',mik(a[1])],['Run-out measurement:',a[2]],['Surface Roughness (Ra):',a[3]]];
+    [10.6,27.2,41.5,54.5].forEach((o,i)=>{
+      const [l,v]=rows[i],vv=clean(v),lw=tw(l,'r',FS);
+      P.text(l,XS+pad,y+o,'r',FS);
+      P.text(vv,X1-1.8,y+o,'b',fit(vv,'b',FS,X1-XS-lw-10,5.5),{align:'r'});
+    });
+  };
+
+  row(H.tech,'Technical Specifications');lines(techL,8.8);y+=H.tech;
+  row(H.pre,'Pre-Inspection Findings');lines(preL,8.8);y+=H.pre;
+  row(H.bef,'Dimensional Measurement (Before Repair)');meas([d.b_dia,d.b_chrome,d.b_runout,d.b_ra]);y+=H.bef;
+
+  row(H.met,'Repair Method Recommendation:');
+  P.text('Our Recommendation',XS+pad,y+11,'b',FS);
+  P.text('Method Approved By the Vessel',XR+pad,y+11,'b',7.2);
+  [['Laser Cladding:','laser',27.7],['Chrome Plating:','chrome',42],['Complete Rod Renewal:','renew',55]].forEach(([l,k,o])=>{
+    const a=clean(d['r_'+k]),b=clean(d['v_'+k]);
+    P.text(l+(a?'  '+a:''),XS+pad,y+o,'r',fit(l+'  '+a,'r',FS,XR-XS-2*pad,6));
+    P.text(l+(b?' '+b:''),XR+pad,y+o,'r',fit(l+' '+b,'r',FS,X1-XR-2*pad,6));
+  });
+  L.push([XR,y,XR,y+H.met,TT]);y+=H.met;
+
+  row(H.aft,'Dimensional Measurement (After Repair)');meas([d.a_dia,d.a_chrome,d.a_runout,d.a_ra]);y+=H.aft;
+  row(H.rem,'Remarks and Observations');lines(remL,9.7);y+=H.rem;
+  L.push([XS,secTop,XS,y,TM]);
+
+  /* photos */
+  L.push([X0,y,X1,y,TL]);
+  P.text('Photo Before Repair',(X0+XS)/2,y+9.6,'b',8.6,{align:'c'});
+  P.text('Photo After Repair',(XS+X1)/2,y+9.6,'b',8.6,{align:'c'});
+  const phTop=y;y+=H.phh;L.push([X0,y,X1,y,TT]);
+  photos(P,d.photosB,X0,y,XS-X0,H.ph);
+  photos(P,d.photosA,XS,y,X1-XS,H.ph);
+  y+=H.ph;L.push([XS,phTop,XS,y,TL],[X0,y,X1,y,TL]);
+
+  /* signatures */
+  const C1=213.7,C2=372.4,sgTop=y;
+  P.rect(X0,y,X1-X0,H.sgh+H.sgn,{fill:G1});
+  [['MAINTENANCED BY',X0,C1,d.by_m],['CONTROLLED BY',C1,C2,d.by_c],['CONFIRMED BY',C2,X1,d.by_k]].forEach(([t,a,b,v])=>{
+    P.text(t,(a+b)/2,y+9.6,'r',8.6,{align:'c'});
+    const nv=clean(v);
+    P.text(nv,(a+b)/2,y+H.sgh+16.5,'b',fit(nv,'b',10.5,b-a-8,6),{align:'c',gray:.38});
+  });
+  y+=H.sgh;L.push([X0,y,X1,y,TM]);y+=H.sgn;
+  L.push([C1,sgTop,C1,y,TM],[C2,sgTop,C2,y,TM]);
+
+  L.forEach(l=>P.line(...l));
+  P.rect(X0,Y0,X1-X0,y-Y0,{lw:TL});
+  return {over};
+}
+function photos(P,list,x,y,w,h){
+  const a=(list||[]).slice(0,4),n=a.length;if(!n)return;
+  const p=4,iw=w-2*p,ih=h-2*p;let best=null;
+  for(let cols=1;cols<=n;cols++){
+    const rows=Math.ceil(n/cols),cw=(iw-(cols-1)*p)/cols,ch=(ih-(rows-1)*p)/rows;
+    let area=0;for(const im of a){const s=Math.min(cw/im.w,ch/im.h);area+=im.w*im.h*s*s}
+    if(!best||area>best.area)best={cols,rows,cw,ch,area};
+  }
+  a.forEach((im,i)=>{
+    const c=i%best.cols,r=Math.floor(i/best.cols);
+    const inRow=r===best.rows-1?n-r*best.cols:best.cols,off=(best.cols-inRow)*(best.cw+p)/2;
+    const s=Math.min(best.cw/im.w,best.ch/im.h),dw=im.w*s,dh=im.h*s;
+    P.image(im,x+p+off+c*(best.cw+p)+(best.cw-dw)/2,y+p+r*(best.ch+p)+(best.ch-dh)/2,dw,dh);
+  });
+}
+
+/* ---------- painters ---------- */
+const FAM={r:['PS',400],b:['PS',700]};
+function svgPainter(){
+  let s='';const g=v=>{const k=Math.round(v*255);return `rgb(${k},${k},${k})`};
+  const ax=(t,x,f,sz,o)=>o.align==='r'?x-tw(t,f,sz):o.align==='c'?x-tw(t,f,sz)/2:x;
+  return{
+    rect(x,y,w,h,o={}){s+=`<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" fill="${o.fill!=null?g(o.fill):'none'}"${o.lw?` stroke="#000" stroke-width="${o.lw}"`:''}/>`},
+    line(x1,y1,x2,y2,lw){s+=`<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" stroke="#000" stroke-width="${lw}"/>`},
+    text(t,x,y,f,sz,o={}){t=clean(t);if(!t)return;s+=`<text x="${r2(ax(t,x,f,sz,o))}" y="${r2(y)}" font-family="${FAM[f][0]}" font-weight="${FAM[f][1]}" font-size="${r2(sz)}" fill="${g(o.gray??0)}" xml:space="preserve">${esc(t)}</text>`},
+    image(im,x,y,w,h){s+=`<image href="${esc(im.url||im.src)}" x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" preserveAspectRatio="none"/>`},
+    out:()=>s
+  };
+}
+const bytesOf=dataUrl=>{const b=atob(dataUrl.slice(dataUrl.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+function pdfPainter(){
+  let c='';const imgs=[],FID={r:'F1',b:'F2'},Y=y=>r2(PH-y);
+  const ax=(t,x,f,sz,o)=>o.align==='r'?x-tw(t,f,sz):o.align==='c'?x-tw(t,f,sz)/2:x;
+  return{
+    rect(x,y,w,h,o={}){if(o.fill!=null)c+=`${o.fill} g ${r2(x)} ${Y(y+h)} ${r2(w)} ${r2(h)} re f\n`;if(o.lw)c+=`0 G ${o.lw} w ${r2(x)} ${Y(y+h)} ${r2(w)} ${r2(h)} re S\n`},
+    line(x1,y1,x2,y2,lw){c+=`0 G ${lw} w ${r2(x1)} ${Y(y1)} m ${r2(x2)} ${Y(y2)} l S\n`},
+    text(t,x,y,f,sz,o={}){t=clean(t);if(!t)return;let e='';for(const ch of t){const k=code(ch);e+=(k===40||k===41||k===92?'\\':'')+String.fromCharCode(k)}c+=`BT /${FID[f]} ${r2(sz)} Tf ${o.gray??0} g ${r2(ax(t,x,f,sz,o))} ${Y(y)} Td (${e}) Tj ET\n`},
+    image(im,x,y,w,h){let i=imgs.indexOf(im);if(i<0){imgs.push(im);i=imgs.length-1}c+=`q ${r2(w)} 0 0 ${r2(h)} ${r2(x)} ${Y(y+h)} cm /Im${i} Do Q\n`},
+    content:()=>c,imgs
+  };
+}
+let A=null;
+async function assets(){
+  if(A)return A;
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return new Uint8Array(await r.arrayBuffer())};
+  const [r,b,logo]=await Promise.all(['tr.ttf','tb.ttf','logo.jpg'].map(get));
+  LOGO.bytes=logo;A={r,b};return A;
+}
+async function buildPDF(d){
+  const fonts=await assets();
+  const P=pdfPainter();layout(P,d);
+  const parts=[],offs=[];let len=0;
+  const bin=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
+  const push=b=>{if(typeof b==='string')b=bin(b);parts.push(b);len+=b.length};
+  const obj=(id,dict,stream)=>{offs[id]=len;push(`${id} 0 obj\n${dict}`);if(stream){push('\nstream\n');push(stream);push('\nendstream')}push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const content=bin(P.content());
+  const fk=['r','b'],imgBase=6+fk.length*3;
+  const xo=P.imgs.map((_,i)=>`/Im${i} ${imgBase+i} 0 R`).join('');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</Font<</F1 6 0 R/F2 9 0 R>>/XObject<<${xo}>>/ProcSet[/PDF/Text/ImageC]>>/Contents 4 0 R>>`);
+  obj(4,`<</Length ${content.length}>>`,content);
+  const hex=s=>'<FEFF'+[...s].map(ch=>{const u=ch.charCodeAt(0);return u.toString(16).padStart(4,'0')}).join('')+'>';
+  const now=new Date(),pd=v=>String(v).padStart(2,'0');
+  obj(5,`<</Title${hex('Piston Rod Chrome Plating Repair Report - '+(d.ship||''))}/Producer(Piston rod raporu)/CreationDate(D:${now.getFullYear()}${pd(now.getMonth()+1)}${pd(now.getDate())}${pd(now.getHours())}${pd(now.getMinutes())}${pd(now.getSeconds())})>>`);
+  fk.forEach((k,i)=>{
+    const id=6+i*3,m=M[k],ff=fonts[k];
+    obj(id,`<</Type/Font/Subtype/TrueType/BaseFont/${m.name}/FirstChar 32/LastChar 255/Widths[${m.w.join(' ')}]/FontDescriptor ${id+1} 0 R/Encoding<</Type/Encoding/BaseEncoding/WinAnsiEncoding/Differences[129/Gbreve 141/gbreve 143/Scedilla/scedilla 157/dotlessi 166/Idotaccent]>>>>`);
+    obj(id+1,`<</Type/FontDescriptor/FontName/${m.name}/Flags 32/FontBBox[${m.bbox.join(' ')}]/ItalicAngle 0/Ascent ${m.asc}/Descent ${m.desc}/CapHeight ${m.cap}/StemV ${k==='r'?80:140}/FontFile2 ${id+2} 0 R>>`);
+    obj(id+2,`<</Length ${ff.length}/Length1 ${ff.length}>>`,ff);
+  });
+  P.imgs.forEach((im,i)=>{
+    const b=im.bytes||bytesOf(im.src);
+    obj(imgBase+i,`<</Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>`,b);
+  });
+  const n=imgBase+P.imgs.length,xref=len;
+  let x=`xref\n0 ${n}\n0000000000 65535 f \n`;
+  for(let i=1;i<n;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<</Size ${n}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+/* ---------- data ---------- */
+const today=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const blank=()=>({ship:'',docNr:'',rev:'00',date:today(),location:'',material:'',dia:'',len:'',corrosion:'',seal:'',peeling:'',preNotes:'',
+  b_dia:'',b_chrome:'',b_runout:'',b_ra:'',r_laser:'',r_chrome:'',r_renew:'',v_laser:'',v_chrome:'',v_renew:'',
+  a_dia:'',a_chrome:'',a_runout:'',a_ra:'',notes:'',tol:'',by_m:'DESAN CoE',by_c:'Atilla KUZUCU',by_k:'',photosB:[],photosA:[]});
+const sample=()=>({...blank(),ship:'MIMMO IEVOLI',date:'2026-09-28',location:'Life Boat Port',dia:'70',len:'2100',corrosion:'Pitting',
+  seal:'Defective scratches',peeling:'Yes',preNotes:'The piston rod had previously been repaired by laser cladding. There was excessive play in the threaded connection between the rod eye and the piston rod.',
+  b_dia:'69,95',b_chrome:'15-25,6',r_renew:'Yes',v_renew:'Yes',a_dia:'69,95-99',a_chrome:'15-40'});
+const SUG={locations:['Life Boat Port','Life Boat Stbd','Rescue Boat','Provision Crane Port','Provision Crane Stbd','Davit Port','Davit Stbd','Hatch Cover','Steering Gear'],
+  materials:['CK45','42CrMo4','AISI 431'],corr:['Pitting','Corrosion','Pitting and corrosion','None'],seal:['Good','Defective scratches','Scratches','Worn','Damaged'],ships:[]};
+let recent={ships:[],locations:[],materials:[]};
+try{recent={...recent,...JSON.parse(localStorage.getItem(RKEY)||'{}')}}catch(e){}
+
+const withUrl=p=>{try{p.url=URL.createObjectURL(new Blob([bytesOf(p.src)],{type:'image/jpeg'}))}catch(e){}return p};
+let F,seeded=false;
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){F={...blank(),...j};F.photosB=(j.photosB||[]).map(withUrl);F.photosA=(j.photosA||[]).map(withUrl)}}catch(e){}
+if(!F){F=sample();seeded=true}
+
+/* ---------- form ---------- */
+const SEC=[
+  {t:'Rapor bilgisi',s:'Header',f:[{k:'ship',l:'Ship name',list:'ships',full:1},{k:'docNr',l:'Doc. no'},{k:'rev',l:'Rev.'},{k:'date',l:'Date',type:'date',full:1}]},
+  {t:'Technical specifications',f:[{k:'location',l:'Location',list:'locations',full:1},{k:'material',l:'Base material',list:'materials',full:1},{k:'dia',l:'Rod dia',u:'mm',dec:1},{k:'len',l:'Rod length',u:'mm',dec:1}]},
+  {t:'Pre-inspection findings',f:[{k:'corrosion',l:'Corrosion / pitting areas',list:'corr',full:1},{k:'seal',l:'Seal track condition',list:'seal',full:1},{k:'peeling',l:'Old chrome peeling',type:'yn',full:1},{k:'preNotes',l:'Notes',type:'area',full:1}]},
+  {t:'Measurement before repair',s:'Dimensional measurement (before repair)',f:[{k:'b_dia',l:'Diameter'},{k:'b_chrome',l:'Chrome thickness',u:'mikron'},{k:'b_runout',l:'Run-out'},{k:'b_ra',l:'Surface roughness (Ra)'}]},
+  {t:'Repair method',s:'Our recommendation / approved by the vessel',type:'method'},
+  {t:'Measurement after repair',s:'Dimensional measurement (after repair)',f:[{k:'a_dia',l:'Diameter'},{k:'a_chrome',l:'Chrome thickness',u:'mikron'},{k:'a_runout',l:'Run-out'},{k:'a_ra',l:'Surface roughness (Ra)'}]},
+  {t:'Remarks and observations',f:[{k:'notes',l:'Notes',type:'area',full:1},{k:'tol',l:'Tolerances',full:1}]},
+  {t:'Fotoğraflar',s:'Her bölüme en fazla 4 fotoğraf',type:'photos'},
+  {t:'İmzalar',s:'Maintenanced / controlled / confirmed by',f:[{k:'by_m',l:'Maintenanced by',full:1},{k:'by_c',l:'Controlled by',full:1},{k:'by_k',l:'Confirmed by',full:1}]}
+];
+const MET=[['laser','Laser cladding'],['chrome','Chrome plating'],['renew','Complete rod renewal']];
+const seg=k=>`<div class="seg" role="radiogroup" data-k="${k}">${[['','—'],['Yes','Yes'],['No','No']].map(([v,l])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${F[k]===v}"${v?'':' aria-label="Boş"'}>${l}</button>`).join('')}</div>`;
+function field(x){
+  const v=esc(F[x.k]),id='f-'+x.k;
+  let ctl;
+  if(x.type==='area')ctl=`<textarea id="${id}" data-k="${x.k}" rows="4">${v}</textarea>`;
+  else if(x.type==='yn')return `<div class="${x.full?'full':''}"><span class="lb" id="l-${x.k}">${x.l}</span>${seg(x.k)}</div>`;
+  else ctl=`<div class="in${x.u?' u':''}"><input id="${id}" data-k="${x.k}" type="${x.type||'text'}" value="${v}"${x.list?` list="dl-${x.list}"`:''}${x.dec?' inputmode="decimal"':''} autocapitalize="${x.k==='ship'?'characters':'sentences'}" enterkeyhint="next">${x.u?`<i>${x.u}</i>`:''}</div>`;
+  return `<label class="f${x.full?' full':''}" for="${id}"><span>${x.l}</span>${ctl}</label>`;
+}
+function phBlock(key,title){
+  const a=F[key];
+  return `<span class="lb">${title}</span><div class="ph">${a.map((p,i)=>`<div class="th"><img src="${esc(p.url||p.src)}" alt="${title} ${i+1}"><button type="button" data-rm="${key}:${i}" aria-label="Fotoğrafı kaldır"><span>×</span></button></div>`).join('')}${a.length<4?`<label class="add"><input type="file" accept="image/*" multiple data-ph="${key}" id="in-${key}"><span><b>+</b>Fotoğraf</span></label>`:''}</div>`;
+}
+function renderForm(){
+  const lists=Object.keys(SUG).map(k=>`<datalist id="dl-${k}">${[...new Set([...(recent[k]||[]),...SUG[k]])].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`).join('');
+  $('#frm').innerHTML=SEC.map(s=>{
+    let body;
+    if(s.type==='method')body=`<div>${MET.map(([k,l])=>`<div class="mrow"><b>${l}</b><div class="pair"><div><small>Bizim öneri</small>${seg('r_'+k)}</div><div><small>Gemi onayı</small>${seg('v_'+k)}</div></div></div>`).join('')}</div><button type="button" class="link" id="b-copy">Gemi onayını bizim öneriyle aynı yap</button>`;
+    else if(s.type==='photos')body=`<div id="phs">${phBlock('photosB','Before repair')}${phBlock('photosA','After repair')}</div>`;
+    else body=`<div class="g">${s.f.map(field).join('')}</div>`;
+    return `<section><h2>${s.t}${s.s?`<small>${s.s}</small>`:''}</h2>${body}</section>`;
+  }).join('')+lists;
+}
+const renderPhotos=()=>{const el=$('#phs');if(el)el.innerHTML=phBlock('photosB','Before repair')+phBlock('photosA','After repair')};
+
+/* ---------- preview, saving ---------- */
+let tmr=null;
+function preview(){const P=svgPainter();const r=layout(P,F);$('#sheet').innerHTML=P.out();$('#warn').hidden=!r.over}
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function save(){
+  const strip=a=>a.map(p=>({src:p.src,w:p.w,h:p.h}));
+  const data={...F,photosB:strip(F.photosB),photosA:strip(F.photosA)};
+  let note='';
+  try{localStorage.setItem(KEY,JSON.stringify(data))}
+  catch(e){try{localStorage.setItem(KEY,JSON.stringify({...data,photosB:[],photosA:[]}));note=' (fotoğraflar taslağa sığmadı)'}catch(e2){$('#st').textContent='Taslak bu tarayıcıda saklanamıyor.';return}}
+  $('#st').textContent='Taslak kaydedildi, '+hm()+note;
+}
+const touch=()=>{seeded=false;clearTimeout(tmr);tmr=setTimeout(()=>{preview();save()},160)};
+
+const frm=$('#frm');
+frm.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){F[k]=e.target.value;touch()}});
+frm.addEventListener('submit',e=>e.preventDefault());
+frm.addEventListener('click',e=>{
+  const b=e.target.closest('.seg button');
+  if(b){const g=b.parentElement;F[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));touch();return}
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const [key,i]=rm.dataset.rm.split(':');const p=F[key].splice(+i,1)[0];if(p?.url)URL.revokeObjectURL(p.url);renderPhotos();touch();return}
+  if(e.target.closest('#b-copy')){MET.forEach(([k])=>{F['v_'+k]=F['r_'+k]});frm.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',F[g.dataset.k]===x.dataset.v)));touch()}
+});
+async function loadPhoto(file){
+  const u=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=u;await img.decode();
+    const max=1400,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
+    return withUrl({src:cv.toDataURL('image/jpeg',.8),w,h});
+  }finally{URL.revokeObjectURL(u)}
+}
+frm.addEventListener('change',async e=>{
+  const key=e.target.dataset.ph;if(!key)return;
+  const files=[...e.target.files].slice(0,4-F[key].length);
+  toast('Fotoğraf ekleniyor…');
+  for(const f of files){try{F[key].push(await loadPhoto(f))}catch(err){toast('Bir fotoğraf açılamadı.')}}
+  renderPhotos();touch();hideToast();
+});
+
+/* ---------- toast & confirm ---------- */
+let tt=null;
+function toast(msg,act){
+  $('#toast-t').textContent=msg;const b=$('#toast-b');
+  b.hidden=!act;if(act){b.textContent=act.label;b.onclick=()=>{act.fn();hideToast()}}
+  $('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,act?7000:3500);
+}
+const hideToast=()=>{$('#toast').hidden=true};
+
+$('#b-new').onclick=()=>{$('#cf').hidden=false;$('#cf-ok').focus()};
+$('#cf-no').onclick=()=>{$('#cf').hidden=true};
+$('#cf').addEventListener('click',e=>{if(e.target.id==='cf')$('#cf').hidden=true});
+$('#cf-ok').onclick=()=>{
+  const prev=F;
+  F={...blank(),ship:F.ship,by_m:F.by_m,by_c:F.by_c,by_k:F.by_k};
+  $('#cf').hidden=true;renderForm();touch();window.scrollTo(0,0);
+  toast('Yeni rapor başlatıldı.',{label:'Geri al',fn:()=>{F=prev;renderForm();touch()}});
+};
+$('#b-pv').onclick=()=>$('#pv').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+
+/* ---------- PDF save ---------- */
+let DL;const dlP=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(x=>DL=x||null,()=>DL=null);
+const safe=s=>clean(s).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+function fname(){const p=['Piston rod',safe(F.ship.toUpperCase()),safe(F.location),dots(F.date)].filter(Boolean);return p.join(' - ')+'.pdf'}
+function remember(){
+  const add=(k,v)=>{v=(v||'').trim();if(!v)return;recent[k]=[v,...(recent[k]||[]).filter(x=>x!==v)].slice(0,15)};
+  add('ships',F.ship.toUpperCase());add('locations',F.location);add('materials',F.material);
+  try{localStorage.setItem(RKEY,JSON.stringify(recent))}catch(e){}
+}
+$('#b-pdf').onclick=async()=>{
+  const b=$('#b-pdf');b.disabled=true;b.textContent='Hazırlanıyor…';
+  try{
+    const blob=await buildPDF(F);
+    if(DL===undefined)await Promise.race([dlP,new Promise(r=>setTimeout(r,8000))]);
+    if(!DL){toast('Bu görünümde dosya kaydedilemiyor. Sayfayı Claude uygulamasında aç.');return}
+    await DL.save({filename:fname(),data:blob});
+    remember();toast('PDF hazır.');
+  }catch(e){
+    const c=e?.code;
+    toast(c==='declined'?'Kaydetme iptal edildi.':c==='rate_limited'?'Biraz bekleyip tekrar dene.':c==='host_unavailable'?'Bu uygulama dosya kaydedemiyor. Sayfayı tarayıcıda aç.':'PDF oluşturulamadı.');
+  }finally{b.disabled=false;b.textContent='PDF oluştur'}
+};
+
+renderForm();preview();assets().catch(()=>{});
+$('#st').textContent=seeded?'Gönderdiğin şablondaki değerlerle açıldı. Temizlemek için Yeni rapor.':'Taslak geri yüklendi.';
+}
+</script>
+
+</body></html>
